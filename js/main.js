@@ -232,4 +232,161 @@ function checkFormSpam() {
 // Инициализация при загрузке
 document.addEventListener('DOMContentLoaded', () => {
     console.log('CarrotVisuals Website loaded successfully! 🥕');
+    
+    // Расчёт дней подписки
+    calculateSubscriptionDays();
+});
+
+// ========================================
+// Система авторизации
+// ========================================
+
+// Открытие модального окна входа
+function openLoginModal() {
+    document.getElementById('loginModal').style.display = 'block';
+}
+
+// Закрытие модального окна входа
+function closeLoginModal() {
+    document.getElementById('loginModal').style.display = 'none';
+}
+
+// Открытие модального окна регистрации
+function openRegisterModal() {
+    document.getElementById('registerModal').style.display = 'block';
+}
+
+// Закрытие модального окна регистрации
+function closeRegisterModal() {
+    document.getElementById('registerModal').style.display = 'none';
+}
+
+// Обработка входа
+function handleLogin(event) {
+    event.preventDefault();
+    
+    const username = document.getElementById('loginUsername').value;
+    const password = document.getElementById('loginPassword').value;
+    
+    // Здесь будет запрос к серверу для проверки
+    // Пока просто имитация
+    if (username && password) {
+        localStorage.setItem('carrotvisuals_user', username);
+        localStorage.setItem('carrotvisuals_login_time', Date.now().toString());
+        
+        alert('✅ Добро пожаловать, ' + username + '!\\n\\nТеперь вы можете скачать мод!');
+        closeLoginModal();
+        
+        // Обновляем отображение
+        updateAuthUI();
+    } else {
+        alert('❌ Неверный логин или пароль!');
+    }
+}
+
+// Обработка регистрации
+function handleRegister(event) {
+    event.preventDefault();
+    
+    const username = document.getElementById('registerUsername').value;
+    const email = document.getElementById('registerEmail').value;
+    const password = document.getElementById('registerPassword').value;
+    const passwordConfirm = document.getElementById('registerPasswordConfirm').value;
+    
+    if (password !== passwordConfirm) {
+        alert('❌ Пароли не совпадают!');
+        return;
+    }
+    
+    if (password.length < 6) {
+        alert('❌ Пароль должен быть не менее 6 символов!');
+        return;
+    }
+    
+    // Здесь будет запрос к серверу для регистрации
+    // Пока просто имитация
+    localStorage.setItem('carrotvisuals_user', username);
+    localStorage.setItem('carrotvisuals_email', email);
+    localStorage.setItem('carrotvisuals_register_time', Date.now().toString());
+    
+    alert('✅ Регистрация успешна!\\n\\nДобро пожаловать в CarrotVisuals, ' + username + '!');
+    closeRegisterModal();
+    
+    // Обновляем отображение
+    updateAuthUI();
+}
+
+// Обновление интерфейса авторизации
+function updateAuthUI() {
+    const user = localStorage.getItem('carrotvisuals_user');
+    if (user) {
+        // Пользователь авторизован
+        calculateSubscriptionDays();
+    }
+}
+
+// Расчёт дней подписки
+function calculateSubscriptionDays() {
+    const registerTime = localStorage.getItem('carrotvisuals_register_time');
+    const loginTime = localStorage.getItem('carrotvisuals_login_time');
+    
+    let startDate;
+    
+    if (registerTime) {
+        startDate = parseInt(registerTime);
+    } else if (loginTime) {
+        startDate = parseInt(loginTime);
+    } else {
+        // Если нет данных - показываем 0
+        updateSubscriptionDisplay(0);
+        return;
+    }
+    
+    const now = Date.now();
+    const diffDays = Math.floor((now - startDate) / (1000 * 60 * 60 * 24));
+    
+    // Для примера считаем что подписка на 30 дней
+    const subscriptionDays = 30 - diffDays;
+    
+    if (subscriptionDays > 0) {
+        updateSubscriptionDisplay(subscriptionDays);
+    } else {
+        updateSubscriptionDisplay(0, true);
+    }
+}
+
+// Обновление отображения дней подписки
+function updateSubscriptionDisplay(days, expired = false) {
+    const element = document.getElementById('subscriptionDays');
+    if (!element) return;
+    
+    if (expired) {
+        element.textContent = 'Истекла';
+        element.style.background = 'linear-gradient(135deg, #ff0000, #ff6b00)';
+    } else {
+        element.textContent = days + ' дн.';
+        element.style.background = 'linear-gradient(135deg, #ffd700, #ff8c00)';
+    }
+}
+
+// Закрытие модальных окон при клике вне их
+window.onclick = function(event) {
+    const loginModal = document.getElementById('loginModal');
+    const registerModal = document.getElementById('registerModal');
+    
+    if (event.target === loginModal) {
+        closeLoginModal();
+    }
+    if (event.target === registerModal) {
+        closeRegisterModal();
+    }
+}
+
+// Проверка авторизации при загрузке
+window.addEventListener('load', () => {
+    const user = localStorage.getItem('carrotvisuals_user');
+    if (user) {
+        console.log('Пользователь авторизован: ' + user);
+        updateAuthUI();
+    }
 });
